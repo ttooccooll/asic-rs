@@ -1,0 +1,13 @@
+{
+  "uptime_secs": 6000,
+  "hashrate": 15507630926608,
+  "shares_submitted": 147,
+  "paused": false,
+  "sources": [
+    {
+      "name": "192.0.2.10:23334",
+      "url": "stratum+tcp://192.0.2.10:23334",
+      "difficulty": 131072
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Tells miner-management tools (asic-rs, and through it hass-miner)
+     that this miner runs Mujina. Keep this line as it is. -->
+<meta name="generator" content="Mujina">
+<title>Mujina</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; color: #2b2118; background: #fbf6ef; }
+  h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+  a { color: #a4461b; }
+  li { margin: .25rem 0; }
+</style>
+</head>
+<body>
+<h1>Mujina</h1>
+<p>This miner runs Mujina, the 256 Foundation's open-source mining firmware.</p>
+<ul>
+  <li><a id="cozy" href="/cozy">The Cozy page</a>: heat, noise and safety at a glance</li>
+  <li><a id="status" href="/api/v0/miner">Mining status</a> (JSON)</li>
+  <li><a id="docs" href="/swagger-ui">API documentation</a></li>
+</ul>
+<script>
+  // Mujina itself listens on port 7785; this page is only the front door.
+  (function () {
+    var base = location.protocol + "//" + location.hostname + ":7785";
+    ["cozy", "status", "docs"].forEach(function (id) {
+      var a = document.getElementById(id);
+      a.href = base + a.getAttribute("href");
+    });
+    location.replace(base + "/cozy");
+  })();
+</script>
+</body>
+</html>

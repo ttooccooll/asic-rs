@@ -279,6 +279,7 @@ pub fn default_firmware_registry() -> Vec<Arc<dyn FirmwareEntry>> {
             feature = "futurebit",
             feature = "luxminer",
             feature = "marathon",
+            feature = "mujina",
             feature = "nerdaxe",
             feature = "proto",
             feature = "sealminer",
@@ -323,6 +324,11 @@ pub fn default_firmware_registry() -> Vec<Arc<dyn FirmwareEntry>> {
     #[cfg(feature = "epic")]
     registry.push(Arc::new(
         asic_rs_firmwares_epic::firmware::EPicFirmware::default(),
+    ));
+
+    #[cfg(feature = "mujina")]
+    registry.push(Arc::new(
+        asic_rs_firmwares_mujina::firmware::MujinaFirmware::default(),
     ));
 
     // Stock firmwares — checked last so non-stock take priority
@@ -1457,6 +1463,25 @@ mod tests {
         assert!(BitaxeFirmware::default().identify_web(&response));
         assert!(!NerdAxeFirmware::default().identify_web(&response));
     }
+    #[test]
+    #[cfg(feature = "mujina")]
+    fn default_registry_discovers_mujina_by_its_port_80_page_alone() {
+        let response = WebResponse {
+            body: include_str!("../asic-rs-firmwares/mujina/src/test/port80_page.html"),
+            auth_header: "",
+            algo_header: "",
+            redirect_header: "",
+            status: 200,
+        };
+        let registry = default_firmware_registry();
+        let matches: Vec<String> = registry
+            .iter()
+            .filter(|fw| fw.identify_web(&response))
+            .map(|fw| fw.to_string())
+            .collect();
+        assert_eq!(matches, vec!["Mujina".to_string()]);
+    }
+
     #[test]
     #[cfg(feature = "forgeaxe")]
     fn default_registry_discovers_forgeos() {

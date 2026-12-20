@@ -425,6 +425,7 @@ dependencies = [
  "asic-rs-makes-antminer",
  "asic-rs-makes-bitaxe",
  "async-trait",
+ "macaddr",
  "measurements",
  "once_cell",
  "pyo3",

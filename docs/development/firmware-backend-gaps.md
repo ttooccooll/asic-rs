@@ -31,7 +31,7 @@ The table counts gaps per backend. `N + M` means N gaps and M conditional capabi
 | Goldshell Stock | `GoldshellV1` | 11 | 9 | 5 | 17 | 1 |
 | LuxOS | `LuxMinerV1` | 3 | 2 | 1 | 0 | 8 |
 | Marathon | `MaraV1` | 9 | 8 | 6 | 11 | 0 |
-| Mujina | `MujinaV0` | 10 | 9 | 6 | 15 | 2 |
+| Mujina | `MujinaV0` | 10 | 9 | 6 | 12 | 2 |
 | Nerdaxe Stock | `NerdAxeV1` | 11 | 9 | 5 | 9 | 3 |
 | Nerdaxe Stock | `NerdAxeV1037` | 11 | 7 | 5 | 9 | 3 |
 | Proto Stock | `ProtoV1` | 4 | 6 | 5 | 8 | 2 |
@@ -1227,10 +1227,7 @@ Run `python scripts/docs/gen_supported_devices.py` from the repository root to u
 
     **Telemetry**
 
-    - `GetMAC`
     - `GetSerialNumber`
-    - `GetHostname`
-    - `GetFirmwareVersion`
     - `GetExpectedHashrate`
     - `GetPsuFans`
     - `GetPsus`

@@ -1,9 +1,11 @@
 //! Mujina API v0.
 //!
 //! Every reading comes from `GET /api/v0/miner`, which returns the whole
-//! state of the miner in one response.
+//! state of the miner in one response. Newer Mujina also reports a
+//! `system` section and per-pool share counts; older versions leave
+//! those readings empty.
 
-use std::{collections::HashMap, net::IpAddr, time::Duration};
+use std::{collections::HashMap, net::IpAddr, str::FromStr, time::Duration};
 
 use asic_rs_core::{
     config::collector::{ConfigCollector, ConfigField, ConfigLocation},
@@ -23,6 +25,7 @@ use asic_rs_core::{
     traits::{miner::*, model::MinerModel},
 };
 use async_trait::async_trait;
+use macaddr::MacAddr;
 use measurements::{AngularVelocity, Power, Temperature, Voltage};
 use serde_json::Value;
 
@@ -82,6 +85,9 @@ impl GetDataLocations for MujinaV0 {
         };
 
         let pointer = match data_field {
+            DataField::Mac => "/system/mac",
+            DataField::Hostname => "/system/hostname",
+            DataField::FirmwareVersion => "/system/version",
             DataField::Hashrate => "/hashrate",
             DataField::Uptime => "/uptime_secs",
             DataField::OperatingState | DataField::IsMining => "/paused",
@@ -121,11 +127,20 @@ impl CollectData for MujinaV0 {
     }
 }
 
-impl GetMAC for MujinaV0 {}
+impl GetMAC for MujinaV0 {
+    fn parse_mac(&self, data: &HashMap<DataField, Value>) -> Option<MacAddr> {
+        data.extract::<String>(DataField::Mac)
+            .and_then(|mac| MacAddr::from_str(&mac).ok())
+    }
+}
 
 impl GetSerialNumber for MujinaV0 {}
 
-impl GetHostname for MujinaV0 {}
+impl GetHostname for MujinaV0 {
+    fn parse_hostname(&self, data: &HashMap<DataField, Value>) -> Option<String> {
+        data.extract::<String>(DataField::Hostname)
+    }
+}
 
 impl GetApiVersion for MujinaV0 {
     fn parse_api_version(&self, _data: &HashMap<DataField, Value>) -> Option<String> {
@@ -133,7 +148,11 @@ impl GetApiVersion for MujinaV0 {
     }
 }
 
-impl GetFirmwareVersion for MujinaV0 {}
+impl GetFirmwareVersion for MujinaV0 {
+    fn parse_firmware_version(&self, data: &HashMap<DataField, Value>) -> Option<String> {
+        data.extract::<String>(DataField::FirmwareVersion)
+    }
+}
 
 impl GetControlBoardVersion for MujinaV0 {
     fn parse_control_board_version(
@@ -450,11 +469,11 @@ impl GetPools for MujinaV0 {
             pools.push(PoolData {
                 position: Some(pools.len() as u16),
                 url: Some(PoolURL::from(url.to_string())),
-                accepted_shares: None,
-                rejected_shares: None,
+                accepted_shares: source.get("accepted_shares").and_then(Value::as_u64),
+                rejected_shares: source.get("rejected_shares").and_then(Value::as_u64),
                 last_share_time: None,
                 active: None,
-                alive: None,
+                alive: source.get("connected").and_then(Value::as_bool),
                 user: None,
             });
         }

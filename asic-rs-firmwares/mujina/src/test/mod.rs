@@ -171,3 +171,29 @@ async fn a_source_without_a_url_is_not_a_pool() {
 
     assert!(data.pools.is_empty());
 }
+
+#[tokio::test]
+async fn reads_shares_and_identity_when_reported() {
+    let miner = bitaxe();
+    let mut response: Value = serde_json::from_str(BITAXE_GAMMA).unwrap();
+    response["system"] = json!({
+        "version": "0.1.0",
+        "hostname": "bitaxe",
+        "mac": "02:00:00:00:00:01"
+    });
+    response["sources"][0]["accepted_shares"] = json!(10);
+    response["sources"][0]["rejected_shares"] = json!(1);
+    response["sources"][0]["connected"] = json!(true);
+    let data = read(&miner, response, None).await;
+
+    assert_eq!(data.hostname.as_deref(), Some("bitaxe"));
+    assert_eq!(data.firmware_version.as_deref(), Some("0.1.0"));
+    assert_eq!(
+        data.mac.map(|m| m.to_string().to_lowercase()).as_deref(),
+        Some("02:00:00:00:00:01")
+    );
+    let pool = &data.pools[0].pools[0];
+    assert_eq!(pool.accepted_shares, Some(10));
+    assert_eq!(pool.rejected_shares, Some(1));
+    assert_eq!(pool.alive, Some(true));
+}
